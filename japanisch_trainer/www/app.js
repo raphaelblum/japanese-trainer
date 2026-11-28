@@ -787,7 +787,7 @@ window.KanaStore.ready.then(() => {
   const SECTIONS = {
     home: { views: ['home'], name: 'Japanisch üben', mark: 'かな' },
     kana: { views: ['quiz', 'stats', 'table'], name: 'Kana Trainer', mark: 'かな' },
-    vocab: { views: ['vocab', 'words'], name: 'Vokabeltrainer', mark: 'ことば' },
+    vocab: { views: ['vocab', 'lessons', 'words'], name: 'Vokabeltrainer', mark: 'ことば' },
   };
   const VIEWS = Object.values(SECTIONS).flatMap((s) => s.views);
   const currentView = () => {

@@ -440,6 +440,144 @@ window.KanaStore.ready.then(() => {
     ui.groupsToggle.setAttribute('aria-expanded', String(open));
   }
 
+  // ---------- Lesson sheet ----------
+  //
+  // All words of one group as a list to read through before the quiz, in the
+  // order they were added (= the order of the lesson in the import file). Either
+  // side can be covered and uncovered word by word to test yourself.
+
+  const lesson = { hide: '', revealed: new Set() };
+
+  const lessonGroups = () => sortedGroups().filter((g) => wordsIn(g.id).length);
+  function currentLesson() {
+    const groups = lessonGroups();
+    return groups.find((g) => g.id === store.settings.lesson) || groups.find((g) => activeGroups().includes(g.id)) || groups[0] || null;
+  }
+
+  function setLesson(id) {
+    store.settings.lesson = id;
+    save();
+    lesson.revealed.clear();
+    renderLesson();
+    window.scrollTo(0, 0);
+  }
+
+  function lessonCell(word, side, ...content) {
+    const key = `${word.id}:${side}`;
+    const covered = lesson.hide === side && !lesson.revealed.has(key);
+    return h(
+      'div',
+      covered
+        ? { class: `l-${side} covered`, role: 'button', tabindex: '0', 'aria-label': 'Aufdecken', 'data-key': key }
+        : { class: `l-${side}` },
+      ...content,
+    );
+  }
+
+  function renderLesson() {
+    const group = currentLesson();
+    const groups = lessonGroups();
+    const words = group ? wordsIn(group.id) : store.words;
+
+    const select = $('#lesson-select');
+    select.replaceChildren(...groups.map((g) => h('option', { value: g.id }, g.name)));
+    select.value = group?.id || '';
+    $('.lesson-pick').hidden = !groups.length;
+    const idx = groups.indexOf(group);
+    $('#lesson-prev').disabled = idx <= 0;
+    $('#lesson-next').disabled = idx < 0 || idx >= groups.length - 1;
+    setSegmented($('#lesson-hide'), lesson.hide, 'hide');
+
+    $('#lesson-title').textContent = group ? group.name : 'Alle Wörter';
+    const solid = words.filter((w) => isSolid(statOf(w, 'dj')) && isSolid(statOf(w, 'jd'))).length;
+    $('#lesson-sub').textContent = `${words.length} ${words.length === 1 ? 'Wort' : 'Wörter'}${solid ? ` · ${solid} sitzen schon` : ''}`;
+    $('#lesson-tip').hidden = !lesson.hide || !words.length;
+    $('#lesson-foot').hidden = !words.length;
+    $('#lesson-practice').hidden = !words.length;
+    $('#lesson-print').hidden = !words.length;
+
+    if (!words.length) {
+      $('#lesson-list').replaceChildren(
+        h('li', { class: 'empty-note' }, 'Noch keine Wörter. Unter „Meine Wörter“ kannst du eine Lektion einfügen – z. B. mit „L1“ am Zeilenende.'),
+      );
+      return;
+    }
+    $('#lesson-list').replaceChildren(
+      ...words.map((word) => {
+        const known = isSolid(statOf(word, 'dj')) && isSolid(statOf(word, 'jd'));
+        return h(
+          'li',
+          { class: `lesson-row${known ? ' known' : ''}` },
+          lessonCell(
+            word,
+            'jp',
+            word.kanji ? h('div', { class: 'l-kanji', lang: 'ja' }, word.kanji) : null,
+            word.kana ? h('div', { class: word.kanji ? 'l-kana' : 'l-kanji', lang: 'ja' }, word.kana) : null,
+            h('div', { class: word.kana || word.kanji ? 'l-romaji' : 'l-kanji' }, word.jp),
+          ),
+          lessonCell(
+            word,
+            'de',
+            h('div', { class: 'l-meaning' }, word.de),
+            word.note ? h('div', { class: 'l-note' }, word.note) : null,
+          ),
+          known ? h('span', { class: 'l-known', title: 'Sitzt in beide Richtungen' }, '✓') : null,
+        );
+      }),
+    );
+  }
+
+  function reveal(cell) {
+    if (!cell) return;
+    lesson.revealed.add(cell.dataset.key);
+    cell.classList.remove('covered');
+    cell.removeAttribute('role');
+    cell.removeAttribute('tabindex');
+    cell.removeAttribute('aria-label');
+  }
+  $('#lesson-list').addEventListener('click', (e) => reveal(e.target.closest('.covered')));
+  $('#lesson-list').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const cell = e.target.closest('.covered');
+    if (!cell) return;
+    e.preventDefault();
+    reveal(cell);
+  });
+  $('#lesson-select').addEventListener('change', (e) => setLesson(e.target.value));
+  for (const [sel, step] of [['#lesson-prev', -1], ['#lesson-next', 1]]) {
+    $(sel).addEventListener('click', () => {
+      const groups = lessonGroups();
+      const next = groups[groups.indexOf(currentLesson()) + step];
+      if (next) setLesson(next.id);
+    });
+  }
+  $('#lesson-hide').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-hide]');
+    if (!btn) return;
+    lesson.hide = btn.dataset.hide;
+    lesson.revealed.clear();
+    renderLesson();
+  });
+  $('#lesson-print').addEventListener('click', () => window.print());
+  const practiceLesson = () => {
+    const group = currentLesson();
+    if (group) {
+      practiceGroup(group);
+      return;
+    }
+    setQuizGroups([]);
+    location.hash = '#vocab';
+  };
+  $('#lesson-practice').addEventListener('click', practiceLesson);
+  $('#lesson-practice-2').addEventListener('click', practiceLesson);
+
+  function showLesson(group) {
+    store.settings.lesson = group.id;
+    save();
+    lesson.revealed.clear();
+    location.hash = '#lessons';
+  }
+
   // ---------- Import format ----------
   //
   // One word per line: Deutsch = Romaji = Kana = Kanji = Notiz. Everything after
@@ -846,6 +984,7 @@ window.KanaStore.ready.then(() => {
                 h('button', { type: 'button', class: 'link', onclick: () => ((confirmDelete = null), renderGroups()) }, 'Abbrechen'),
               ]
             : [
+                h('button', { type: 'button', class: 'btn ghost small', onclick: () => showLesson(g), disabled: !n }, 'Liste'),
                 h('button', { type: 'button', class: 'btn ghost small', onclick: () => practiceGroup(g), disabled: !n }, 'Üben'),
                 h('button', { type: 'button', class: 'btn ghost small', onclick: () => renameGroup(g), 'aria-label': `${g.name} umbenennen` }, h('span', { class: 'lg' }, 'Umbenennen'), icon('edit')),
                 h('button', { type: 'button', class: 'btn ghost small danger', onclick: () => ((confirmDelete = g.id), renderGroups()), 'aria-label': `${g.name} löschen` }, h('span', { class: 'lg' }, 'Löschen'), icon('delete')),
@@ -1061,10 +1200,12 @@ window.KanaStore.ready.then(() => {
       renderVocabLists();
       if (!store.words.length) form.elements.de.focus({ preventScroll: true });
     }
+    if (view === 'lessons') renderLesson();
   }
   // Render right away from what we have; the refresh above updates it.
   const showNow = (view) => {
     if (view === 'words') renderVocabLists();
+    if (view === 'lessons') renderLesson();
     if (view === 'vocab') renderGroupPicker();
     return show(view);
   };

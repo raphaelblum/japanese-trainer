@@ -22,6 +22,7 @@
       </nav>
       <nav class="tabs" data-section="vocab" aria-label="Vokabeltrainer" hidden>
         <a href="#vocab" data-view="vocab">Üben</a>
+        <a href="#lessons" data-view="lessons">Lektionen</a>
         <a href="#words" data-view="words">Meine Wörter</a>
       </nav>
       <button type="button" class="profile-chip" id="profile-chip" hidden></button>
@@ -207,6 +208,40 @@
 
       <div class="session" id="v-session"></div>
       <p class="hint">Enter = prüfen / weiter · Mehrere richtige Antworten im Wort mit „/“ oder „,“ trennen · Lange Vokale: oo, ou und ō zählen gleich · Japanisch darfst du auch in Kana oder Kanji eintippen.</p>
+    </section>
+
+    <!-- Vokabeltrainer: Lektionen (Vokabelliste einer Gruppe zum Anschauen) -->
+    <section id="view-lessons" class="view" aria-label="Lektionen" hidden>
+      <div class="toolbar lesson-toolbar">
+        <div class="lesson-pick">
+          <button type="button" class="btn ghost small" id="lesson-prev" aria-label="Vorherige Lektion">‹</button>
+          <select id="lesson-select" class="search" aria-label="Lektion wählen"></select>
+          <button type="button" class="btn ghost small" id="lesson-next" aria-label="Nächste Lektion">›</button>
+        </div>
+        <div class="seg" id="lesson-hide" role="group" aria-label="Verdecken">
+          <button type="button" data-hide="">Alles zeigen</button>
+          <button type="button" data-hide="jp"><span class="lg">Japanisch verdecken</span><span class="sm">JP verdecken</span></button>
+          <button type="button" data-hide="de"><span class="lg">Deutsch verdecken</span><span class="sm">DE verdecken</span></button>
+        </div>
+      </div>
+
+      <div class="lesson-sheet" id="lesson-sheet">
+        <div class="lesson-head">
+          <div>
+            <h1 id="lesson-title"></h1>
+            <p class="sub" id="lesson-sub"></p>
+          </div>
+          <div class="lesson-actions">
+            <button type="button" class="btn ghost small" id="lesson-print">Drucken</button>
+            <button type="button" class="btn primary small" id="lesson-practice">Diese Lektion üben</button>
+          </div>
+        </div>
+        <p class="lesson-tip" id="lesson-tip" hidden>Tipp: Tippe auf ein verdecktes Feld, um es aufzudecken.</p>
+        <ol class="lesson-list" id="lesson-list"></ol>
+        <div class="lesson-foot" id="lesson-foot">
+          <button type="button" class="btn primary" id="lesson-practice-2">Alles angeschaut? Jetzt üben →</button>
+        </div>
+      </div>
     </section>
 
     <!-- Vokabeltrainer: Meine Wörter -->

@@ -434,6 +434,9 @@ button.cell:hover { border-color: var(--accent); }
 
 @media (max-width: 400px) {
   .brand span:last-child { display: none; }
+  /* Three tabs plus brand and profile still in one row. */
+  .topbar-inner { gap: 8px; }
+  .tabs a { padding: 6px 8px; font-size: 0.9rem; }
   .kgrid { gap: 4px; }
 }
 
@@ -664,6 +667,81 @@ select.search { cursor: pointer; }
   .w-actions .btn { padding: 7px 9px; }
   .icon svg { display: block; }
   .home-mark { width: 60px; height: 60px; }
+}
+
+/* ---------- Lesson sheet ---------- */
+
+.lesson-pick { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 260px; }
+.lesson-pick select.search { flex: 1; width: auto; min-width: 0; max-width: 360px; }
+.lesson-pick .btn { font-size: 1.1rem; line-height: 1; padding: 6px 11px; }
+
+.lesson-sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; }
+.lesson-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.lesson-head h1 { font-size: 1.45rem; margin: 0; line-height: 1.25; }
+.lesson-head .sub { margin: 2px 0 0; }
+.lesson-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.lesson-tip { margin: 0 0 8px; font-size: 0.85rem; color: var(--ink-2); }
+
+.lesson-list { list-style: none; margin: 0; padding: 0; counter-reset: lesson; }
+.lesson-row {
+  counter-increment: lesson;
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 28px 12px 0;
+  border-top: 1px solid var(--line);
+}
+.lesson-row::before { content: counter(lesson); color: var(--muted); font-size: 0.8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.l-jp, .l-de { min-width: 0; border-radius: 10px; padding: 2px 6px; margin: -2px -6px; }
+.l-kanji { font-size: 1.55rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.l-kana { font-size: 1.05rem; color: var(--ink); line-height: 1.35; }
+.l-romaji { font-size: 0.85rem; color: var(--muted); }
+.l-meaning { font-size: 1.02rem; }
+.l-note { font-size: 0.82rem; color: var(--muted); font-style: italic; margin-top: 2px; }
+.l-known { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--good); font-weight: 700; }
+
+.covered { position: relative; cursor: pointer; background: var(--surface-2); min-height: 2.6em; }
+.covered > * { visibility: hidden; }
+.covered::after {
+  content: "antippen";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+@media (hover: hover) {
+  .covered:hover::after { border-color: var(--muted); color: var(--ink-2); }
+}
+
+.lesson-foot { display: flex; justify-content: center; padding-top: 18px; border-top: 1px solid var(--line); }
+
+@media (max-width: 640px) {
+  .lesson-sheet { padding: 14px; border-radius: 16px; }
+  .lesson-head h1 { font-size: 1.25rem; }
+  .lesson-row { grid-template-columns: 1.6em minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; padding-right: 22px; }
+  .l-kanji { font-size: 1.3rem; }
+  .l-kana { font-size: 0.95rem; }
+  .lesson-pick { flex-basis: 100%; }
+  .lesson-pick select.search { max-width: none; }
+  #lesson-hide { width: 100%; }
+  #lesson-hide button { flex: 1; }
+}
+
+/* Printing: just the sheet, light, without buttons. Covered fields stay empty boxes to fill in. */
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { color-scheme: light; --bg: #fff; --surface: #fff; --surface-2: #fff; --ink: #000; --ink-2: #222; --muted: #555; --line: #bbb; --shadow: none; }
+  body { background: #fff; }
+  .topbar, .lesson-toolbar, .lesson-actions, .lesson-foot, .lesson-tip, .toast, .l-known { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .lesson-sheet { border: 0; padding: 0; box-shadow: none; }
+  .lesson-row { break-inside: avoid; padding-right: 0; }
+  .covered::after { content: ""; border-style: solid; }
 }
 
 /* ---------- Profiles ---------- */
