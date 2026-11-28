@@ -32,6 +32,15 @@ window.KanaStore.ready.then(() => {
   const wordsIn = (id) => store.words.filter((w) => w.groups?.includes(id));
   const cleanName = (s) => (s || '').trim().replace(/\s+/g, ' ').slice(0, 60);
 
+  // "Minna no Nihongo - Lektion 9" → "Lektion 9" where space is short (quiz,
+  // lesson picker); the full name stays when another group would read the same.
+  const LESSON_TAIL_RE = /(?:^|[\s\-–—:·|])((?:Lektion|L)\s*\d+(?:\s+Zusatz)?)\s*$/i;
+  const lessonTail = (name) => name.match(LESSON_TAIL_RE)?.[1] || name;
+  const shortName = (group) => {
+    const short = lessonTail(group.name);
+    return store.groups.some((g) => g !== group && lessonTail(g.name).toLowerCase() === short.toLowerCase()) ? group.name : short;
+  };
+
   // Groups chosen for the quiz; none (or only deleted ones) means all words.
   const activeGroups = () => store.settings.groups.filter(groupById);
   function poolWords() {
@@ -209,7 +218,6 @@ window.KanaStore.ready.then(() => {
 
   function nextQuestion() {
     clearTimeout(quiz.timer);
-    $('#vocab-count').textContent = store.words.length;
     renderGroupPicker();
     const pool = poolWords();
     const cards = cardsOf(pool, activeDirs());
@@ -408,7 +416,7 @@ window.KanaStore.ready.then(() => {
     const groups = sortedGroups();
     ui.groupsToggle.hidden = !groups.length;
     if (!groups.length) ui.groupsPanel.hidden = true;
-    const label = !sel.length ? 'Alle Wörter' : sel.length === 1 ? groupById(sel[0]).name : `${sel.length} Gruppen`;
+    const label = !sel.length ? 'Alle Wörter' : sel.length === 1 ? shortName(groupById(sel[0])) : `${sel.length} Gruppen`;
     $('#v-groups-label').textContent = label;
     $('#v-groups-count').textContent = poolWords().length;
 
@@ -426,7 +434,7 @@ window.KanaStore.ready.then(() => {
             chip(
               sel.includes(g.id),
               () => setQuizGroups(sel.includes(g.id) ? sel.filter((id) => id !== g.id) : [...sel, g.id]),
-              g.name,
+              shortName(g),
               h('small', {}, wordsIn(g.id).length),
             ),
           ),
@@ -438,6 +446,12 @@ window.KanaStore.ready.then(() => {
   function toggleGroupPicker(open = ui.groupsPanel.hidden) {
     ui.groupsPanel.hidden = !open;
     ui.groupsToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  // On phones the direction buttons only show after a tap on the settings icon.
+  function toggleDirPicker(open = !$('#vocab-toolbar').classList.contains('show-dir')) {
+    $('#vocab-toolbar').classList.toggle('show-dir', open);
+    $('#v-settings-toggle').setAttribute('aria-expanded', String(open));
   }
 
   // ---------- Lesson sheet ----------
@@ -493,7 +507,7 @@ window.KanaStore.ready.then(() => {
     const words = group ? wordsIn(group.id) : store.words;
 
     const select = $('#lesson-select');
-    select.replaceChildren(...groups.map((g) => h('option', { value: g.id }, g.name)));
+    select.replaceChildren(...groups.map((g) => h('option', { value: g.id }, shortName(g))));
     select.value = group?.id || '';
     $('.lesson-pick').hidden = !groups.length;
     const idx = groups.indexOf(group);
@@ -1199,6 +1213,7 @@ window.KanaStore.ready.then(() => {
     nextQuestion();
   });
   ui.groupsToggle.addEventListener('click', () => toggleGroupPicker());
+  $('#v-settings-toggle').addEventListener('click', () => toggleDirPicker());
   $('#v-empty-all').addEventListener('click', () => setQuizGroups([]));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && inVocabQuiz() && quiz.answered && !ui.form.contains(document.activeElement) && !e.target.closest('button')) {
@@ -1214,7 +1229,6 @@ window.KanaStore.ready.then(() => {
     await KanaStore.refreshWords();
     if (location.hash.slice(1) !== view) return;
     if (view === 'vocab') {
-      $('#vocab-count').textContent = store.words.length;
       const current = quiz.current && poolWords().find((w) => w.id === quiz.current.word.id);
       if (!current || (quiz.current.dir === 'kr' && !current.kanji)) nextQuestion();
       else {

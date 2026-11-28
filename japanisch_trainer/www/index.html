@@ -169,19 +169,20 @@
 
     <!-- Vokabeltrainer: Üben -->
     <section id="view-vocab" class="view" aria-label="Vokabeln üben" hidden>
-      <div class="toolbar">
+      <div class="toolbar vocab-toolbar" id="vocab-toolbar">
         <div class="seg" id="vocab-dir" role="group" aria-label="Richtung">
           <button type="button" data-dir="both"><span class="lg">Beide Richtungen</span><span class="sm">Beide</span></button>
           <button type="button" data-dir="dj"><span class="lg">Deutsch → Japanisch</span><span class="sm">DE → JP</span></button>
           <button type="button" data-dir="jd"><span class="lg">Japanisch → Deutsch</span><span class="sm">JP → DE</span></button>
           <button type="button" data-dir="kr"><span class="lg">Kanji lesen</span><span class="sm" lang="ja">漢字</span></button>
         </div>
-        <div class="toolbar-group">
-          <button type="button" class="btn ghost" id="v-groups-toggle" aria-expanded="false" aria-controls="v-groups" hidden>
-            <span id="v-groups-label">Alle Wörter</span> <span class="count" id="v-groups-count"></span>
-          </button>
-          <a class="btn ghost" href="#words"><span class="lg">Wörter verwalten</span><span class="sm">Wörter</span> <span class="count" id="vocab-count"></span></a>
-        </div>
+        <button type="button" class="btn ghost" id="v-groups-toggle" aria-expanded="false" aria-controls="v-groups" hidden>
+          <span id="v-groups-label">Alle Wörter</span> <span class="count" id="v-groups-count"></span>
+        </button>
+        <!-- Phones only: the direction buttons sit behind this, so practising shows little else. -->
+        <button type="button" class="btn ghost icon-btn" id="v-settings-toggle" aria-expanded="false" aria-controls="vocab-dir" aria-label="Richtung wählen">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        </button>
       </div>
 
       <div class="panel" id="v-groups" hidden></div>

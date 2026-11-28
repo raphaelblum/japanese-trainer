@@ -553,6 +553,20 @@ a.btn { display: inline-block; text-decoration: none; }
 .v-note { margin-top: 6px; font-size: 0.95rem; color: var(--ink-2); font-style: italic; }
 .override { margin-top: 6px; font-size: 0.85rem; }
 .vocab-card .empty p { margin: 0 0 14px; }
+.icon-btn { display: inline-grid; place-items: center; padding: 8px 10px; }
+.icon-btn svg { display: block; }
+.icon-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+#v-settings-toggle { display: none; }
+
+/* Phones: lesson and settings icon in one row, the direction only on demand. */
+@media (max-width: 640px) {
+  .vocab-toolbar { flex-wrap: wrap; }
+  .vocab-toolbar #v-groups-toggle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  #v-settings-toggle { display: inline-grid; margin-left: auto; }
+  .vocab-toolbar #vocab-dir { display: none; order: 3; width: 100%; }
+  .vocab-toolbar.show-dir #vocab-dir { display: flex; }
+  .vocab-toolbar #vocab-dir button { flex: 1; }
+}
 
 /* ---------- Word maintenance ---------- */
 
@@ -607,7 +621,6 @@ a.btn { display: inline-block; text-decoration: none; }
 .group-row.confirming { border-color: var(--bad); }
 .g-main { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .g-main .sub { margin: 0; }
-.toolbar-group { display: flex; gap: 8px; flex-wrap: wrap; }
 .word-tools { display: flex; gap: 6px; flex-wrap: wrap; }
 .word-tools select.search { width: auto; max-width: 200px; }
 .word-tools input.search { width: 200px; max-width: 100%; }
