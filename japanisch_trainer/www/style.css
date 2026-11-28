@@ -719,6 +719,19 @@ select.search { cursor: pointer; }
   .covered:hover::after { border-color: var(--muted); color: var(--ink-2); }
 }
 
+/* Covered romaji: a small pill under the kana instead of a whole field. */
+.l-romaji.covered {
+  display: inline-block;
+  min-height: 0;
+  min-width: 5.5em;
+  margin: 3px 0 0;
+  padding: 0 8px;
+  border-radius: 999px;
+  vertical-align: top;
+}
+.l-romaji.covered::after { content: "Romaji"; border-radius: 999px; font-size: 0.72rem; }
+.btn.toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+
 .lesson-foot { display: flex; justify-content: center; padding-top: 18px; border-top: 1px solid var(--line); }
 
 @media (max-width: 640px) {

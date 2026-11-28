@@ -474,6 +474,19 @@ window.KanaStore.ready.then(() => {
     );
   }
 
+  // Romaji are covered by default, so that you read the kana first. A word
+  // written only in romaji keeps them visible, there is nothing else to read.
+  function romajiOf(word) {
+    if (!word.kana && !word.kanji) return h('div', { class: 'l-kanji' }, word.jp);
+    const key = `${word.id}:ro`;
+    if (store.settings.lessonRomaji || lesson.revealed.has(key)) return h('div', { class: 'l-romaji' }, word.jp);
+    return h(
+      'div',
+      { class: 'l-romaji covered', role: 'button', tabindex: '0', 'aria-label': 'Romaji aufdecken', 'data-key': key },
+      h('span', {}, word.jp),
+    );
+  }
+
   function renderLesson() {
     const group = currentLesson();
     const groups = lessonGroups();
@@ -487,11 +500,14 @@ window.KanaStore.ready.then(() => {
     $('#lesson-prev').disabled = idx <= 0;
     $('#lesson-next').disabled = idx < 0 || idx >= groups.length - 1;
     setSegmented($('#lesson-hide'), lesson.hide, 'hide');
+    $('#lesson-romaji').setAttribute('aria-pressed', String(!!store.settings.lessonRomaji));
 
     $('#lesson-title').textContent = group ? group.name : 'Alle Wörter';
     const solid = words.filter((w) => isSolid(statOf(w, 'dj')) && isSolid(statOf(w, 'jd'))).length;
     $('#lesson-sub').textContent = `${words.length} ${words.length === 1 ? 'Wort' : 'Wörter'}${solid ? ` · ${solid} sitzen schon` : ''}`;
     $('#lesson-tip').hidden = !lesson.hide || !words.length;
+    $('#lesson-romaji-tip').hidden = !!lesson.hide || !!store.settings.lessonRomaji || !words.some((w) => w.kana || w.kanji);
+    $('#lesson-romaji').hidden = !words.length;
     $('#lesson-foot').hidden = !words.length;
     $('#lesson-practice').hidden = !words.length;
     $('#lesson-print').hidden = !words.length;
@@ -513,7 +529,7 @@ window.KanaStore.ready.then(() => {
             'jp',
             word.kanji ? h('div', { class: 'l-kanji', lang: 'ja' }, word.kanji) : null,
             word.kana ? h('div', { class: word.kanji ? 'l-kana' : 'l-kanji', lang: 'ja' }, word.kana) : null,
-            h('div', { class: word.kana || word.kanji ? 'l-romaji' : 'l-kanji' }, word.jp),
+            romajiOf(word),
           ),
           lessonCell(
             word,
@@ -535,13 +551,24 @@ window.KanaStore.ready.then(() => {
     cell.removeAttribute('tabindex');
     cell.removeAttribute('aria-label');
   }
-  $('#lesson-list').addEventListener('click', (e) => reveal(e.target.closest('.covered')));
+  // While the whole Japanese side is covered, a tap on it uncovers that side
+  // first, not the (invisible) romaji inside it.
+  const coveredAt = (target) => {
+    const cell = target.closest('.covered');
+    return cell?.parentElement.closest('.covered') || cell;
+  };
+  $('#lesson-list').addEventListener('click', (e) => reveal(coveredAt(e.target)));
   $('#lesson-list').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const cell = e.target.closest('.covered');
+    const cell = coveredAt(e.target);
     if (!cell) return;
     e.preventDefault();
     reveal(cell);
+  });
+  $('#lesson-romaji').addEventListener('click', () => {
+    store.settings.lessonRomaji = !store.settings.lessonRomaji;
+    save();
+    renderLesson();
   });
   $('#lesson-select').addEventListener('change', (e) => setLesson(e.target.value));
   for (const [sel, step] of [['#lesson-prev', -1], ['#lesson-next', 1]]) {
